@@ -1,77 +1,212 @@
 <!doctype html>
 <html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#245747">
-  <title>페이지 서점 | 도서 둘러보기</title>
-  <link rel="stylesheet" href="./style.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="./config.js"></script>
-  <script defer src="./app.js"></script>
-</head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="./index.html" aria-label="페이지 서점 홈"><span aria-hidden="true">▤</span> 페이지 서점</a>
-    <span class="header-note">책과 만나는 작은 여유</span>
-  </header>
-  <main>
-    <section class="auth-panel" aria-labelledby="auth-title">
-      <h2 id="auth-title">서점 회원</h2>
-      <p id="auth-user" class="auth-user">로그인 상태를 확인하는 중입니다…</p>
-      <form id="auth-form">
-        <fieldset id="auth-fields" disabled>
-          <div class="auth-inputs">
-            <div>
-              <label for="auth-email">이메일</label>
-              <input id="auth-email" name="email" type="email" autocomplete="username" required placeholder="name@example.com">
+  <head>
+    <meta charset="utf-8" />
+    <!-- API 프로젝트를 변경할 때 connect-src의 프로젝트 주소도 함께 변경하세요. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; script-src-attr 'none'; style-src 'self'; connect-src 'self' https://gquuhavdnvjxtmagdayk.supabase.co; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#70452c" />
+    <title>페이지 서점 | 도서 둘러보기</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+      integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
+      crossorigin="anonymous"
+    ></script>
+    <script defer src="./config.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="페이지 서점 홈"
+        ><span aria-hidden="true">▤</span> 페이지 서점</a
+      >
+      <span class="header-note">책과 만나는 작은 여유</span>
+    </header>
+    <main>
+      <section class="auth-panel" aria-labelledby="auth-title">
+        <h2 id="auth-title">서점 회원</h2>
+        <p id="auth-user" class="auth-user">로그인 상태를 확인하는 중입니다…</p>
+        <form id="auth-form">
+          <fieldset id="auth-fields" disabled>
+            <div class="auth-inputs">
+              <div>
+                <label for="auth-email">이메일</label>
+                <input
+                  id="auth-email"
+                  name="email"
+                  type="email"
+                  autocomplete="username"
+                  maxlength="254"
+                  required
+                  placeholder="name@example.com"
+                />
+              </div>
+              <div>
+                <label for="auth-password">비밀번호</label>
+                <input
+                  id="auth-password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  maxlength="1024"
+                  required
+                />
+              </div>
             </div>
-            <div>
-              <label for="auth-password">비밀번호</label>
-              <input id="auth-password" name="password" type="password" autocomplete="current-password" required>
+            <div class="auth-actions">
+              <button type="submit" name="action" value="login">로그인</button>
+              <button
+                type="submit"
+                name="action"
+                value="signup"
+                class="secondary-button"
+              >
+                회원가입
+              </button>
             </div>
+          </fieldset>
+        </form>
+        <button id="logout-button" type="button" hidden disabled>
+          로그아웃
+        </button>
+        <p
+          id="auth-status"
+          class="status"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        ></p>
+      </section>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">오늘, 새로운 한 페이지</p>
+        <h1 id="page-title">어떤 이야기를<br />만나고 싶으세요?</h1>
+        <p class="description">마음에 남을 다음 책을 찾아보세요.</p>
+        <form id="search-form" role="search">
+          <label for="search-input">도서 제목 검색</label>
+          <div class="search-row">
+            <input
+              id="search-input"
+              type="search"
+              maxlength="100"
+              placeholder="찾고 싶은 도서 제목을 입력하세요"
+              autocomplete="off"
+            />
+            <button type="submit">검색</button>
           </div>
-          <div class="auth-actions">
-            <button type="submit" name="action" value="login">로그인</button>
-            <button type="submit" name="action" value="signup" class="secondary-button">회원가입</button>
-          </div>
-        </fieldset>
-      </form>
-      <button id="logout-button" type="button" hidden disabled>로그아웃</button>
-      <p id="auth-status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
-    </section>
-    <section class="intro" aria-labelledby="page-title">
-      <p class="eyebrow">오늘, 새로운 한 페이지</p>
-      <h1 id="page-title">어떤 이야기를<br>만나고 싶으세요?</h1>
-      <p class="description">마음에 남을 다음 책을 찾아보세요.</p>
-      <form id="search-form" role="search">
-        <label for="search-input">도서 제목 검색</label>
-        <div class="search-row">
-          <input id="search-input" type="search" placeholder="찾고 싶은 도서 제목을 입력하세요" autocomplete="off">
-          <button type="submit">검색</button>
+          <p class="search-help">
+            검색어를 비우고 검색하면 전체 도서를 볼 수 있어요.
+          </p>
+        </form>
+      </section>
+      <section class="discovery" aria-labelledby="random-title">
+        <div class="discovery-intro">
+          <p class="eyebrow">우연히 만나는 한 권</p>
+          <h2 id="random-title">오늘은 무슨 책?</h2>
+          <p>
+            고르기 어렵다면 우연에 맡겨보세요.<br />전체 도서 중 한 권을
+            뽑아드릴게요.
+          </p>
+          <button id="random-button" type="button" disabled>
+            한 권 뽑아보기 ✦
+          </button>
+          <p
+            id="random-status"
+            class="status"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          ></p>
         </div>
-        <p class="search-help">검색어를 비우고 검색하면 전체 도서를 볼 수 있어요.</p>
-      </form>
-    </section>
-    <section class="catalog" aria-labelledby="catalog-title">
-      <div class="catalog-heading">
-        <h2 id="catalog-title">전체 도서</h2>
-        <button id="show-all" class="text-button" type="button">전체 보기</button>
+        <div id="random-result" class="random-result" aria-busy="false">
+          <div class="random-placeholder" aria-hidden="true">
+            <span class="mystery-book">✦</span>
+            <p>어떤 이야기가 기다릴까요?</p>
+          </div>
+        </div>
+      </section>
+      <section class="catalog" aria-labelledby="catalog-title">
+        <div class="catalog-heading">
+          <h2 id="catalog-title">전체 도서</h2>
+          <button id="show-all" class="text-button" type="button">
+            전체 보기
+          </button>
+        </div>
+        <p
+          id="status"
+          class="status"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          도서를 불러오는 중입니다…
+        </p>
+        <p
+          id="purchase-status"
+          class="status"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        ></p>
+        <div id="book-list" class="book-grid" aria-busy="true"></div>
+        <noscript
+          ><p class="status error">
+            도서를 보려면 브라우저에서 JavaScript를 활성화해 주세요.
+          </p></noscript
+        >
+      </section>
+      <section class="catalog" aria-labelledby="orders-title">
+        <div class="catalog-heading">
+          <h2 id="orders-title">내 주문</h2>
+          <button
+            id="refresh-orders"
+            class="text-button"
+            type="button"
+            disabled
+          >
+            새로고침
+          </button>
+        </div>
+        <p
+          id="orders-status"
+          class="status"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          로그인하면 내 주문을 볼 수 있습니다.
+        </p>
+        <div id="orders-list" class="orders-list" aria-busy="false"></div>
+      </section>
+    </main>
+    <aside
+      id="purchase-celebration"
+      class="purchase-celebration"
+      aria-label="구매 축하"
+      hidden
+    >
+      <button
+        id="close-celebration"
+        class="celebration-close"
+        type="button"
+        aria-label="구매 축하 닫기"
+      >
+        ×
+      </button>
+      <div class="celebration-scene" aria-hidden="true">
+        <span class="celebration-book">▤</span
+        ><span class="celebration-spark">✦</span
+        ><span class="celebration-shelf"></span>
       </div>
-      <p id="status" class="status" role="status" aria-live="polite" aria-atomic="true">도서를 불러오는 중입니다…</p>
-      <p id="purchase-status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
-      <div id="book-list" class="book-grid" aria-busy="true"></div>
-      <noscript><p class="status error">도서를 보려면 브라우저에서 JavaScript를 활성화해 주세요.</p></noscript>
-    </section>
-    <section class="catalog" aria-labelledby="orders-title">
-      <div class="catalog-heading">
-        <h2 id="orders-title">내 주문</h2>
-        <button id="refresh-orders" class="text-button" type="button" disabled>새로고침</button>
-      </div>
-      <p id="orders-status" class="status" role="status" aria-live="polite" aria-atomic="true">로그인하면 내 주문을 볼 수 있습니다.</p>
-      <div id="orders-list" class="orders-list" aria-busy="false"></div>
-    </section>
-  </main>
-  <footer>페이지 서점 · 당신의 다음 이야기가 시작되는 곳</footer>
-</body>
+      <strong>책장에 새로운 이야기 하나!</strong>
+      <p id="celebration-title"></p>
+      <span class="celebration-note">모의 구매 · 실제 결제 없음</span>
+    </aside>
+    <footer>페이지 서점 · 당신의 다음 이야기가 시작되는 곳</footer>
+  </body>
 </html>

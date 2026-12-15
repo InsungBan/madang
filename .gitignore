@@ -1,0 +1,58 @@
+# 운영체제에서 생성하는 파일
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# 개인 편집기 설정
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+*.swo
+*~
+
+# 로컬 환경 변수와 인증 정보
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+.secrets/
+secrets/
+credentials.json
+service-account*.json
+service_role*.json
+
+# 로그, 캐시, 임시 파일
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+.cache/
+.tmp/
+tmp/
+temp/
+
+# 로컬 검증 도구 및 테스트 결과
+node_modules/
+.npm/
+coverage/
+playwright-report/
+test-results/
+
+# DB 덤프는 주문 등 개인정보가 포함될 수 있으므로 제외
+*.dump
+*.backup
+*.sql.gz
+*.sql.zip
+backups/
+dumps/
+
+# GitHub Pages 실행에 필요한 config.js는 커밋합니다.
+# Project URL과 Publishable key만 사용하고 Secret/service_role 키는 넣지 마세요.
+# SQL 소스와 보안 회귀 테스트도 검토 및 재현을 위해 커밋합니다.
